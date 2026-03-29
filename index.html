@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>استمارة متطلبات الموقع الإلكتروني — Ansam Partners</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f4f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; font-family: 'Cairo', sans-serif; }
+    .card { background: #fff; border-radius: 16px; box-shadow: 0 4px 32px rgba(0,0,0,0.08); width: 100%; max-width: 680px; overflow: hidden; }
+    :root { --accent: #1a6b52; --accent-light: #e8f5f0; --accent-mid: #2d9e78; --text: #1a1a1a; --muted: #666; --border: #e0e0e0; }
+    .header { background: var(--accent); color: white; padding: 1.75rem 2rem; }
+    .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .header p { font-size: 13px; opacity: 0.85; }
+    .progress-bar { height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin-top: 1rem; }
+    .progress-fill { height: 100%; background: white; border-radius: 2px; transition: width 0.4s ease; }
+    .steps-nav { display: flex; gap: 6px; padding: 1rem 2rem 0; overflow-x: auto; scrollbar-width: none; }
+    .steps-nav::-webkit-scrollbar { display: none; }
+    .step-dot { flex-shrink: 0; font-size: 11px; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.2s; white-space: nowrap; background: #fff; font-family: 'Cairo', sans-serif; }
+    .step-dot.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .step-dot.done { background: var(--accent-light); color: var(--accent); border-color: var(--accent-mid); }
+    .section { padding: 1.75rem 2rem; display: none; }
+    .section.visible { display: block; }
+    .section-title { font-size: 16px; font-weight: 600; color: var(--accent); margin-bottom: 1.25rem; padding-bottom: 8px; border-bottom: 2px solid var(--accent-light); }
+    .field { margin-bottom: 1.25rem; }
+    .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .req { color: #e24b4a; }
+    .field input[type=text], .field input[type=email], .field input[type=tel], .field input[type=url], .field textarea {
+      width: 100%; font-family: 'Cairo', sans-serif; font-size: 14px; direction: rtl; text-align: right;
+      padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); transition: border-color 0.2s; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent-mid); box-shadow: 0 0 0 3px rgba(45,158,120,0.12); }
+    .field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width: 480px){ .row2 { grid-template-columns: 1fr; } }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { font-family: 'Cairo', sans-serif; font-size: 13px; padding: 7px 16px; border-radius: 20px;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      cursor: pointer; transition: all 0.2s; user-select: none; }
+    .chip:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+    .chip.selected { background: var(--accent); color: white; border-color: var(--accent); }
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .radio-item:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+    .radio-item input { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+    .radio-item span { font-size: 14px; }
+    .scale-row { display: flex; align-items: center; gap: 12px; }
+    .scale-row label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .scale-row input[type=range] { flex: 1; accent-color: var(--accent); }
+    .scale-val { font-size: 15px; font-weight: 700; color: var(--accent); min-width: 28px; text-align: center; }
+    .hint { font-size: 12px; color: #999; margin-top: 5px; }
+    .actions { display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem; border-top: 1px solid var(--border); }
+    .btn { font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 600;
+      padding: 10px 24px; border-radius: 10px; cursor: pointer; border: none; transition: all 0.2s; }
+    .btn-next { background: var(--accent); color: white; }
+    .btn-next:hover { background: #155a44; }
+    .btn-back { background: #f5f5f5; color: var(--muted); border: 1px solid var(--border); }
+    .btn-back:hover { background: #eee; }
+    .btn-submit { background: var(--accent); color: white; padding: 11px 30px; font-size: 15px; }
+    .btn-submit:hover { background: #124a3a; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .step-count { font-size: 12px; color: #aaa; }
+    .success { text-align: center; padding: 3.5rem 2rem; display: none; }
+    .success-icon { font-size: 56px; margin-bottom: 1rem; }
+    .success h2 { font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .success p { font-size: 15px; color: var(--muted); line-height: 1.8; }
+    .sending-msg { font-size: 13px; color: var(--accent); text-align: center; padding: 8px; display: none; }
+    .powered { text-align: center; font-size: 12px; color: #bbb; padding: 1rem; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>استمارة متطلبات الموقع الإلكتروني</h1>
+    <p>أجب على الأسئلة أدناه لنبدأ في بناء موقعك</p>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:12%"></div></div>
+  </div>
+
+  <div class="steps-nav" id="nav"></div>
+
+  <!-- Section 1 -->
+  <div class="section visible" id="s1">
+    <div class="section-title">معلومات العميل</div>
+    <div class="row2">
+      <div class="field"><label>اسم العميل / الشركة <span class="req">*</span></label><input type="text" id="f_name" placeholder="مثال: شركة النجم للتجارة"></div>
+      <div class="field"><label>المسمى الوظيفي</label><input type="text" id="f_title" placeholder="مثال: المدير العام"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>رقم الجوال <span class="req">*</span></label><input type="tel" id="f_phone" placeholder="05xxxxxxxx"></div>
+      <div class="field"><label>البريد الإلكتروني</label><input type="email" id="f_email" placeholder="example@domain.com"></div>
+    </div>
+    <div class="field"><label>طبيعة النشاط / المجال</label><input type="text" id="f_industry" placeholder="مثال: عيادة طبية، مطعم، متجر إلكتروني..."></div>
+    <div class="field"><label>الموقع الجغرافي للنشاط</label><input type="text" id="f_location" placeholder="مثال: الرياض، جدة، المنطقة الشرقية..."></div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-title">نوع الموقع والهدف منه</div>
+    <div class="field">
+      <label>نوع الموقع المطلوب <span class="req">*</span></label>
+      <div class="chips" id="siteType">
+        <div class="chip" data-v="صفحة هبوط">صفحة هبوط</div>
+        <div class="chip" data-v="موقع شركة / مؤسسة">موقع شركة / مؤسسة</div>
+        <div class="chip" data-v="متجر إلكتروني">متجر إلكتروني</div>
+        <div class="chip" data-v="معرض أعمال">معرض أعمال</div>
+        <div class="chip" data-v="نظام حجوزات">نظام حجوزات</div>
+        <div class="chip" data-v="مدونة / محتوى">مدونة / محتوى</div>
+        <div class="chip" data-v="موقع عيادة / خدمة صحية">موقع عيادة / خدمة صحية</div>
+        <div class="chip" data-v="عقارات">عقارات</div>
+        <div class="chip" data-v="غير ذلك">غير ذلك</div>
+      </div>
+    </div>
+    <div class="field"><label>الهدف الرئيسي من الموقع <span class="req">*</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="goal" value="جذب العملاء المحتملين (Leads)"><span>جذب العملاء المحتملين (Leads)</span></label>
+        <label class="radio-item"><input type="radio" name="goal" value="البيع المباشر للمنتجات / الخدمات"><span>البيع المباشر للمنتجات / الخدمات</span></label>
+        <label class="radio-item"><input type="radio" name="goal" value="تعزيز الهوية والمصداقية"><span>تعزيز الهوية والمصداقية</span></label>
+        <label class="radio-item"><input type="radio" name="goal" value="توفير معلومات ومحتوى"><span>توفير معلومات ومحتوى</span></label>
+        <label class="radio-item"><input type="radio" name="goal" value="قبول الحجوزات / المواعيد"><span>قبول الحجوزات / المواعيد</span></label>
+        <label class="radio-item"><input type="radio" name="goal" value="بناء مجتمع / منتدى"><span>بناء مجتمع / منتدى</span></label>
+      </div>
+    </div>
+    <div class="field"><label>من هو جمهورك المستهدف؟</label>
+      <textarea id="f_audience" placeholder="مثال: نساء بين 25-40 سنة مهتمات بالعناية بالبشرة..."></textarea></div>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-title">الصفحات والوظائف المطلوبة</div>
+    <div class="field">
+      <label>الصفحات المطلوبة <span class="req">*</span></label>
+      <div class="chips" id="pages">
+        <div class="chip" data-v="الرئيسية">الرئيسية</div>
+        <div class="chip" data-v="من نحن">من نحن</div>
+        <div class="chip" data-v="خدماتنا / منتجاتنا">خدماتنا / منتجاتنا</div>
+        <div class="chip" data-v="معرض الأعمال">معرض الأعمال</div>
+        <div class="chip" data-v="المدونة">المدونة</div>
+        <div class="chip" data-v="الأسعار">الأسعار</div>
+        <div class="chip" data-v="تواصل معنا">تواصل معنا</div>
+        <div class="chip" data-v="الأسئلة الشائعة">الأسئلة الشائعة</div>
+        <div class="chip" data-v="فريق العمل">فريق العمل</div>
+        <div class="chip" data-v="آراء العملاء">آراء العملاء</div>
+        <div class="chip" data-v="وظائف">وظائف</div>
+        <div class="chip" data-v="سياسة الخصوصية">سياسة الخصوصية</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>الوظائف والتقنيات المطلوبة</label>
+      <div class="chips" id="features">
+        <div class="chip" data-v="واتساب مباشر">واتساب مباشر</div>
+        <div class="chip" data-v="شات بوت">شات بوت</div>
+        <div class="chip" data-v="نماذج تواصل">نماذج تواصل</div>
+        <div class="chip" data-v="بوابة دفع">بوابة دفع</div>
+        <div class="chip" data-v="خريطة جوجل">خريطة جوجل</div>
+        <div class="chip" data-v="معرض صور">معرض صور</div>
+        <div class="chip" data-v="مشغّل فيديو">مشغّل فيديو</div>
+        <div class="chip" data-v="نظام حجز مواعيد">نظام حجز مواعيد</div>
+        <div class="chip" data-v="متعدد اللغات">متعدد اللغات</div>
+        <div class="chip" data-v="تهيئة سيو">تهيئة سيو</div>
+        <div class="chip" data-v="Google Analytics">Google Analytics</div>
+        <div class="chip" data-v="ربط CRM">ربط CRM</div>
+        <div class="chip" data-v="بكسل سناب / ميتا">بكسل سناب / ميتا</div>
+        <div class="chip" data-v="نافذة عروض">نافذة عروض</div>
+      </div>
+    </div>
+    <div class="field"><label>هل يوجد متجر إلكتروني؟ وكم عدد المنتجات التقريبي؟</label>
+      <input type="text" id="f_products" placeholder="مثال: لا / نعم، حوالي 50 منتج"></div>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="s4">
+    <div class="section-title">التصميم والهوية البصرية</div>
+    <div class="field"><label>هل لديك هوية بصرية جاهزة؟</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="brand" value="نعم، لدي لوغو وألوان وخطوط جاهزة"><span>نعم، لدي لوغو وألوان وخطوط جاهزة</span></label>
+        <label class="radio-item"><input type="radio" name="brand" value="لدي لوغو فقط"><span>لدي لوغو فقط</span></label>
+        <label class="radio-item"><input type="radio" name="brand" value="لا، أحتاج تصميم هوية من الصفر"><span>لا، أحتاج تصميم هوية من الصفر</span></label>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>الألوان المفضلة</label><input type="text" id="f_colors" placeholder="مثال: أزرق داكن وذهبي..."></div>
+      <div class="field"><label>الألوان التي تريد تجنبها</label><input type="text" id="f_noColors" placeholder="مثال: أحمر، بنفسجي..."></div>
+    </div>
+    <div class="field">
+      <label>الانطباع العام المطلوب للموقع</label>
+      <div class="chips" id="vibe">
+        <div class="chip" data-v="فاخر وراقي">فاخر وراقي</div>
+        <div class="chip" data-v="بسيط وأنيق">بسيط وأنيق</div>
+        <div class="chip" data-v="جريء وحيوي">جريء وحيوي</div>
+        <div class="chip" data-v="موثوق ومهني">موثوق ومهني</div>
+        <div class="chip" data-v="دافئ وودّي">دافئ وودّي</div>
+        <div class="chip" data-v="عصري وتقني">عصري وتقني</div>
+        <div class="chip" data-v="مرح وإبداعي">مرح وإبداعي</div>
+        <div class="chip" data-v="تراثي وأصيل">تراثي وأصيل</div>
+      </div>
+    </div>
+    <div class="field"><label>مواقع أعجبتك (مراجع تصميمية)</label>
+      <textarea id="f_refs" placeholder="روابط مواقع تعجبك وما الذي أعجبك فيها تحديداً..."></textarea></div>
+    <div class="field"><label>اللغة الرئيسية للموقع <span class="req">*</span></label>
+      <div class="chips" id="lang">
+        <div class="chip" data-v="عربي فقط">عربي فقط</div>
+        <div class="chip" data-v="إنجليزي فقط">إنجليزي فقط</div>
+        <div class="chip" data-v="عربي وإنجليزي">عربي وإنجليزي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5 -->
+  <div class="section" id="s5">
+    <div class="section-title">المحتوى والمواد</div>
+    <div class="field"><label>هل لديك محتوى جاهز للموقع؟</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="content" value="نعم، لدي نصوص وصور جاهزة بالكامل"><span>نعم، لدي نصوص وصور جاهزة بالكامل</span></label>
+        <label class="radio-item"><input type="radio" name="content" value="لديّ بعض المواد، وأحتاج مساعدة في الباقي"><span>لديّ بعض المواد، وأحتاج مساعدة في الباقي</span></label>
+        <label class="radio-item"><input type="radio" name="content" value="لا، أحتاج المساعدة في كل شيء"><span>لا، أحتاج المساعدة في كل شيء</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label>هل لديك صور / فيديوهات؟</label>
+      <div class="chips" id="media">
+        <div class="chip" data-v="صور احترافية">صور احترافية</div>
+        <div class="chip" data-v="فيديوهات">فيديوهات</div>
+        <div class="chip" data-v="محتوى سوشيال ميديا">محتوى سوشيال ميديا</div>
+        <div class="chip" data-v="لا يوجد، نحتاج تصوير أو صور مكتبة">لا يوجد</div>
+      </div>
+    </div>
+    <div class="field"><label>منافسون تريد أطلع عليهم</label>
+      <textarea id="f_competitors" placeholder="روابط أو أسماء المنافسين الرئيسيين..."></textarea></div>
+    <div class="field"><label>ما الذي يميزك عن المنافسين؟ (عرض القيمة)</label>
+      <textarea id="f_usp" placeholder="ما الذي يجعل عميلك يختارك أنت دون غيرك..."></textarea></div>
+  </div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-title">الجانب التقني والإداري</div>
+    <div class="field"><label>هل لديك دومين محجوز؟</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="domain" value="نعم، لديّ دومين جاهز"><span>نعم، لديّ دومين جاهز</span></label>
+        <label class="radio-item"><input type="radio" name="domain" value="لا، أحتاج مساعدة في اختيار وشراء دومين"><span>لا، أحتاج مساعدة في اختيار وشراء دومين</span></label>
+        <label class="radio-item"><input type="radio" name="domain" value="غير متأكد"><span>غير متأكد</span></label>
+      </div>
+    </div>
+    <div class="field"><label>إذا نعم، ما هو الدومين؟</label><input type="url" id="f_domain" placeholder="www.yoursite.com"></div>
+    <div class="field"><label>هل لديك استضافة حالية؟</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="hosting" value="نعم، لديّ استضافة"><span>نعم، لديّ استضافة</span></label>
+        <label class="radio-item"><input type="radio" name="hosting" value="لا، أحتاج استضافة"><span>لا، أحتاج استضافة</span></label>
+      </div>
+    </div>
+    <div class="field"><label>هل يوجد موقع قديم تريد تحديثه؟</label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="oldsite" value="نعم، لديّ موقع قديم"><span>نعم، لديّ موقع قديم</span></label>
+        <label class="radio-item"><input type="radio" name="oldsite" value="لا، موقع جديد من الصفر"><span>لا، موقع جديد من الصفر</span></label>
+      </div>
+    </div>
+    <div class="field"><label>رابط الموقع القديم (إن وجد)</label><input type="url" id="f_oldsite" placeholder="www.oldsite.com"></div>
+  </div>
+
+  <!-- Section 7 -->
+  <div class="section" id="s7">
+    <div class="section-title">الميزانية والجدول الزمني</div>
+    <div class="field"><label>متى تحتاج الموقع جاهزاً؟ <span class="req">*</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="timeline" value="عاجل (أقل من أسبوعين)"><span>عاجل (أقل من أسبوعين)</span></label>
+        <label class="radio-item"><input type="radio" name="timeline" value="خلال شهر"><span>خلال شهر</span></label>
+        <label class="radio-item"><input type="radio" name="timeline" value="مرن (شهر إلى ثلاثة أشهر)"><span>مرن (شهر إلى ثلاثة أشهر)</span></label>
+        <label class="radio-item"><input type="radio" name="timeline" value="لا يوجد ضغط زمني"><span>لا يوجد ضغط زمني</span></label>
+      </div>
+    </div>
+    <div class="field"><label>هل يوجد تاريخ معين يجب أن يكون الموقع جاهزاً قبله؟</label>
+      <input type="text" id="f_deadline" placeholder="مثال: افتتاح الفرع، معرض، بداية رمضان..."></div>
+    <div class="field"><label>الميزانية التقريبية للمشروع <span class="req">*</span></label>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="budget" value="أقل من 2,000 ريال"><span>أقل من 2,000 ريال</span></label>
+        <label class="radio-item"><input type="radio" name="budget" value="2,000 — 5,000 ريال"><span>2,000 — 5,000 ريال</span></label>
+        <label class="radio-item"><input type="radio" name="budget" value="5,000 — 10,000 ريال"><span>5,000 — 10,000 ريال</span></label>
+        <label class="radio-item"><input type="radio" name="budget" value="10,000 — 20,000 ريال"><span>10,000 — 20,000 ريال</span></label>
+        <label class="radio-item"><input type="radio" name="budget" value="أكثر من 20,000 ريال"><span>أكثر من 20,000 ريال</span></label>
+        <label class="radio-item"><input type="radio" name="budget" value="لم أحدد بعد، أحتاج توصية"><span>لم أحدد بعد، أحتاج توصية</span></label>
+      </div>
+    </div>
+    <div class="field"><label>هل تحتاج متابعة وصيانة دورية بعد الإطلاق؟</label>
+      <div class="chips" id="maintenance">
+        <div class="chip" data-v="نعم، اشتراك شهري">نعم، اشتراك شهري</div>
+        <div class="chip" data-v="عند الحاجة فقط">عند الحاجة فقط</div>
+        <div class="chip" data-v="لا، سأتولى ذلك بنفسي">لا، سأتولى ذلك بنفسي</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 8 -->
+  <div class="section" id="s8">
+    <div class="section-title">ملاحظات ختامية</div>
+    <div class="field"><label>هل لديك أي متطلبات خاصة لم نذكرها؟</label>
+      <textarea id="f_extra" placeholder="أي تفاصيل إضافية، طلبات خاصة، أو قيود يجب مراعاتها..." style="min-height:110px"></textarea></div>
+    <div class="field"><label>مستوى معرفتك التقنية</label>
+      <div class="scale-row">
+        <label>مبتدئ</label>
+        <input type="range" min="1" max="5" value="3" id="techLevel" step="1" oninput="document.getElementById('techVal').textContent=this.value">
+        <label>خبير</label>
+        <span class="scale-val" id="techVal">3</span>
+      </div>
+      <p class="hint">يساعدنا على تقديم لوحة تحكم مناسبة لمستواك</p>
+    </div>
+    <div class="field"><label>هل ستحتاج تدريباً على إدارة الموقع؟</label>
+      <div class="chips" id="training">
+        <div class="chip" data-v="نعم، تدريب كامل">نعم، تدريب كامل</div>
+        <div class="chip" data-v="توضيح مختصر يكفي">توضيح مختصر يكفي</div>
+        <div class="chip" data-v="لا، سأعتمد عليكم">لا، سأعتمد عليكم</div>
+      </div>
+    </div>
+    <div class="field"><label>طريقة التواصل المفضلة</label>
+      <div class="chips" id="contact2">
+        <div class="chip" data-v="واتساب">واتساب</div>
+        <div class="chip" data-v="مكالمة هاتفية">مكالمة هاتفية</div>
+        <div class="chip" data-v="بريد إلكتروني">بريد إلكتروني</div>
+        <div class="chip" data-v="اجتماع مباشر">اجتماع مباشر</div>
+        <div class="chip" data-v="زووم / جوجل ميت">زووم / جوجل ميت</div>
+      </div>
+    </div>
+    <div class="field"><label>أي ملاحظات أو أسئلة إضافية</label>
+      <textarea id="f_notes" placeholder="اكتب هنا أي شيء تريد إضافته..."></textarea></div>
+  </div>
+
+  <div class="success" id="success">
+    <div class="success-icon">✅</div>
+    <h2>تم إرسال المعلومات بنجاح!</h2>
+    <p>شكراً لك، سنراجع متطلباتك ونتواصل معك قريباً<br>لمناقشة الخطوات التالية وتقديم العرض المناسب.</p>
+  </div>
+
+  <div class="sending-msg" id="sendingMsg">جاري الإرسال...</div>
+
+  <div class="actions" id="actions">
+    <button class="btn btn-back" id="backBtn" onclick="prevStep()" style="visibility:hidden">السابق</button>
+    <span class="step-count" id="stepCount">1 / 8</span>
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">التالي ←</button>
+  </div>
+
+  <p class="powered">Ansam Partners — استمارة متطلبات الموقع</p>
+</div>
+
+<script>
+const FORMSPREE_URL = 'https://formspree.io/f/mjgpykbj';
+const steps = ['معلومات العميل','نوع الموقع','الصفحات','التصميم','المحتوى','التقني','الميزانية','ملاحظات'];
+let current = 1;
+const total = 8;
+
+function initNav() {
+  const nav = document.getElementById('nav');
+  steps.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i === 0 ? ' active' : '');
+    d.textContent = (i + 1) + '. ' + s;
+    d.onclick = () => { if (i < current - 1) goTo(i + 1); };
+    nav.appendChild(d);
+  });
+}
+
+function initChips() {
+  document.querySelectorAll('.chips').forEach(group => {
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.onclick = () => chip.classList.toggle('selected');
+    });
+  });
+}
+
+function updateUI() {
+  for (let i = 1; i <= total; i++) {
+    const s = document.getElementById('s' + i);
+    if (s) s.classList.toggle('visible', i === current);
+  }
+  document.getElementById('prog').style.width = (current / total * 100) + '%';
+  document.getElementById('stepCount').textContent = current + ' / ' + total;
+  document.getElementById('backBtn').style.visibility = current > 1 ? 'visible' : 'hidden';
+  const btn = document.getElementById('nextBtn');
+  btn.textContent = current === total ? 'إرسال الاستمارة ✓' : 'التالي ←';
+  btn.className = 'btn ' + (current === total ? 'btn-submit' : 'btn-next');
+  const dots = document.querySelectorAll('.step-dot');
+  dots.forEach((d, i) => {
+    d.className = 'step-dot';
+    if (i === current - 1) d.classList.add('active');
+    else if (i < current - 1) d.classList.add('done');
+  });
+  const nav = document.getElementById('nav');
+  const activeDot = nav.children[current - 1];
+  if (activeDot) activeDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep() {
+  if (current < total) { current++; updateUI(); }
+  else { submitForm(); }
+}
+
+function prevStep() {
+  if (current > 1) { current--; updateUI(); }
+}
+
+function goTo(n) { current = n; updateUI(); }
+
+function getChips(id) {
+  const sel = [];
+  document.querySelectorAll('#' + id + ' .chip.selected').forEach(c => sel.push(c.dataset.v));
+  return sel.join(' | ') || '—';
+}
+
+function getRadio(name) {
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : '—';
+}
+
+function val(id) { return (document.getElementById(id) || {}).value || '—'; }
+
+async function submitForm() {
+  const btn = document.getElementById('nextBtn');
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+  document.getElementById('sendingMsg').style.display = 'block';
+
+  const data = {
+    '👤 اسم العميل': val('f_name'),
+    '💼 المسمى الوظيفي': val('f_title'),
+    '📱 رقم الجوال': val('f_phone'),
+    '📧 البريد الإلكتروني': val('f_email'),
+    '🏢 طبيعة النشاط': val('f_industry'),
+    '📍 الموقع الجغرافي': val('f_location'),
+    '🌐 نوع الموقع': getChips('siteType'),
+    '🎯 الهدف الرئيسي': getRadio('goal'),
+    '👥 الجمهور المستهدف': val('f_audience'),
+    '📄 الصفحات المطلوبة': getChips('pages'),
+    '⚙️ الوظائف التقنية': getChips('features'),
+    '🛍️ المنتجات': val('f_products'),
+    '🎨 الهوية البصرية': getRadio('brand'),
+    '🎨 الألوان المفضلة': val('f_colors'),
+    '🚫 الألوان المرفوضة': val('f_noColors'),
+    '✨ الانطباع العام': getChips('vibe'),
+    '🔗 مراجع تصميمية': val('f_refs'),
+    '🌍 اللغة': getChips('lang'),
+    '📝 جاهزية المحتوى': getRadio('content'),
+    '📸 الصور والفيديوهات': getChips('media'),
+    '🏆 المنافسون': val('f_competitors'),
+    '⭐ عرض القيمة': val('f_usp'),
+    '🌐 الدومين': getRadio('domain'),
+    '🔗 رابط الدومين': val('f_domain'),
+    '🖥️ الاستضافة': getRadio('hosting'),
+    '🔄 موقع قديم': getRadio('oldsite'),
+    '🔗 رابط الموقع القديم': val('f_oldsite'),
+    '⏰ الجدول الزمني': getRadio('timeline'),
+    '📅 تاريخ محدد': val('f_deadline'),
+    '💰 الميزانية': getRadio('budget'),
+    '🔧 الصيانة': getChips('maintenance'),
+    '📋 متطلبات خاصة': val('f_extra'),
+    '💻 المستوى التقني': val('techLevel') + '/5',
+    '🎓 التدريب': getChips('training'),
+    '📞 طريقة التواصل': getChips('contact2'),
+    '💬 ملاحظات إضافية': val('f_notes'),
+  };
+
+  try {
+    const res = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (res.ok) {
+      for (let i = 1; i <= total; i++) { const s = document.getElementById('s' + i); if (s) s.style.display = 'none'; }
+      document.getElementById('actions').style.display = 'none';
+      document.getElementById('nav').style.display = 'none';
+      document.getElementById('sendingMsg').style.display = 'none';
+      document.getElementById('success').style.display = 'block';
+      document.getElementById('prog').style.width = '100%';
+    } else {
+      btn.disabled = false; btn.textContent = 'إرسال الاستمارة ✓';
+      document.getElementById('sendingMsg').style.display = 'none';
+      alert('حدث خطأ أثناء الإرسال، يرجى المحاولة مجدداً');
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'إرسال الاستمارة ✓';
+    document.getElementById('sendingMsg').style.display = 'none';
+    alert('حدث خطأ في الاتصال، تأكد من اتصالك بالإنترنت');
+  }
+}
+
+initNav();
+initChips();
+updateUI();
+</script>
+</body>
+</html>
